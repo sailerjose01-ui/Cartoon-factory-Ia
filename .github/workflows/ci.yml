@@ -59,7 +59,7 @@ jobs:
       - name: Mezclar voz, música y efectos
         run: |
           ffmpeg -y -i out/video-sin-audio.mp4 -i out/narracion.wav -i out/banda-sonora.wav \
-            -filter_complex "[1:a]highpass=f=75,lowpass=f=11000,acompressor=threshold=0.12:ratio=3:attack=10:release=180:makeup=2[voice];[2:a]volume=0.23[music];[voice][music]amix=inputs=2:duration=first:dropout_transition=2,alimiter=limit=0.92[a]" \
+            -filter_complex "[1:a]highpass=f=75,lowpass=f=11000,acompressor=threshold=0.12:ratio=3:attack=10:release=180:makeup=2,apad=pad_dur=60,atrim=0:60[voice];[2:a]volume=0.23[music];[voice][music]amix=inputs=2:duration=longest:dropout_transition=2,alimiter=limit=0.92[a]" \
             -map 0:v:0 -map "[a]" -c:v copy -c:a aac -b:a 192k -t 60 -movflags +faststart \
             out/la-cuenta-animada-crisis-2008.mp4
           test -s out/la-cuenta-animada-crisis-2008.mp4
