@@ -1,0 +1,68 @@
+name: Cartoon Factory — La casa que casi lo pierde todo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/remotion/RootCrisis.tsx'
+      - 'scripts/render_audio_crisis.py'
+      - 'scripts/create_soundtrack_crisis.py'
+      - '.github/workflows/episodio-crisis-2008.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render-crisis-2008:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Instalar FFmpeg y dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm install
+          python -m pip install --upgrade pip
+          python -m pip install piper-tts
+      - name: Descargar voz Piper en español
+        run: |
+          mkdir -p assets/voice out
+          curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx" -o assets/voice/es_MX-claude-high.onnx
+          curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx.json" -o assets/voice/es_MX-claude-high.onnx.json
+          test -s assets/voice/es_MX-claude-high.onnx
+      - name: Generar diálogos
+        run: python scripts/render_audio_crisis.py
+      - name: Crear música y efectos
+        run: python scripts/create_soundtrack_crisis.py
+      - name: Preparar Remotion
+        run: npx remotion browser ensure
+      - name: Renderizar episodio vertical
+        run: npx remotion render src/remotion/crisis-index.ts Crisis2008 out/crisis-sin-audio.mp4 --codec=h264 --concurrency=1
+      - name: Mezclar voz, música y efectos
+        run: |
+          ffmpeg -y -i out/crisis-sin-audio.mp4 -i out/crisis-dialogos.wav -i out/crisis-musica-fx.wav \
+            -filter_complex "[1:a]highpass=f=75,acompressor=threshold=0.12:ratio=3:attack=10:release=180,apad,atrim=0:60[voice];[2:a]volume=0.32[music];[voice][music]amix=inputs=2:duration=longest,alimiter=limit=0.92[a]" \
+            -map 0:v:0 -map "[a]" -c:v copy -c:a aac -b:a 192k -t 60 -movflags +faststart out/la-cuenta-animada-crisis-2008.mp4
+          test -s out/la-cuenta-animada-crisis-2008.mp4
+      - name: Verificar vídeo y audio
+        run: |
+          ffprobe -v error -show_entries format=duration -show_entries stream=codec_type,width,height,r_frame_rate -of default=noprint_wrappers=1 out/la-cuenta-animada-crisis-2008.mp4
+          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json','out/la-cuenta-animada-crisis-2008.mp4'])); v=next(s for s in d['streams'] if s['codec_type']=='video'); a=next(s for s in d['streams'] if s['codec_type']=='audio'); dur=float(d['format']['duration']); assert (v['width'],v['height'])==(1080,1920); assert v['r_frame_rate']=='30/1'; assert 59<=dur<=60.1; print('VALIDADO',dur,'segundos, audio y vertical')"
+      - name: Publicar MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: la-cuenta-animada-crisis-2008
+          path: out/la-cuenta-animada-crisis-2008.mp4
+          if-no-files-found: error
+          retention-days: 7
