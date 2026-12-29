@@ -44,7 +44,7 @@ jobs:
       - name: Preparar navegador Remotion
         run: npx remotion browser ensure
       - name: Renderizar ocho escenas animadas
-        run: npx remotion render src/remotion/index.ts LaCuentaAnimada out/video-sin-audio.mp4 --codec=h264
+        run: npx remotion render src/remotion/index.ts LaCuentaAnimada out/video-sin-audio.mp4 --codec=h264 --concurrency=1
       - name: Mezclar voces, música y efectos
         run: |
           ffmpeg -y -i out/video-sin-audio.mp4 -i out/dialogos.wav -i out/banda-sonora.wav \
