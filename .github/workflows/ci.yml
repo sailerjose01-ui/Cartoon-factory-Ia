@@ -1,22 +1,51 @@
-name: Cartoon Factory CI
+name: Cartoon Factory - Render de prueba
+
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  validate:
+  render-demo:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-      - run: npm install
-      - name: Install media tools
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg blender
-      - name: Install Piper TTS
-        run: python -m pip install --user piper-tts
-      - name: Check installed tools
-        run: node scripts/check-tools.mjs
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Instalar FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version
+          ffprobe -version
+
+      - name: Preparar carpeta de salida
+        run: mkdir -p out
+
+      - name: Renderizar vídeo vertical de prueba
+        run: npm run remotion:render -- --codec=h264
+
+      - name: Verificar archivo MP4
+        run: |
+          test -s out/escena.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/escena.mp4
+
+      - name: Guardar vídeo como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: cartoon-factory-video-demo
+          path: out/escena.mp4
+          if-no-files-found: error
+          retention-days: 7
