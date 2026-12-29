@@ -1,0 +1,17 @@
+{
+  "name": "cartoon-factory-ai",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "remotion:studio": "remotion studio src/remotion/index.ts",
+    "remotion:render": "remotion render src/remotion/index.ts LaCuentaAnimada out/escena.mp4",
+    "check": "node scripts/check-tools.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "@remotion/renderer": "^4.0.0",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {}
+}
