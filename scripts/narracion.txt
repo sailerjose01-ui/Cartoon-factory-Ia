@@ -1,1 +1,17 @@
-¿Y si una casa pudiera sacudir al mundo entero? Durante años, en Estados Unidos, conseguir una hipoteca parecía cada vez más fácil. Los bancos prestaban dinero y luego agrupaban miles de hipotecas en paquetes que vendían a inversores. Así, el riesgo viajaba de una institución a otra, y muchos dejaron de mirar qué había dentro. Cuando numerosas familias no pudieron pagar, el precio de las viviendas cayó. Las pérdidas se extendieron por bancos y mercados de todo el planeta. En 2008, Lehman Brothers quebró y el miedo se disparó. Su caída no fue la única causa, pero se convirtió en símbolo de la crisis. La lección: el riesgo no desaparece por esconderlo en un paquete bonito. Esto es La Cuenta Animada. Cada decisión tiene un precio.
+# Diálogos por escena. Un bloque por línea; render_audio.py asigna tiempos y voces.
+# Escena 1 | Don Monedón
+Solo es un café. ¿Qué tanto puede costar?
+# Escena 2 | Don Monedón
+Una moneda más. Como si nada.
+# Escena 3 | Don Monedón
+Todos los días. Sin pensar.
+# Escena 4 | Don Monedón
+Y cuando miras atrás, ya se fue.
+# Escena 5 | Carterín
+¿Tanto?
+# Escena 6 | Don Monedón
+No se trata de dejarlo. Se trata de decidirlo.
+# Escena 7 | Don Monedón
+El café no es el problema. El problema es no decidir.
+# Escena 8 | Ambos / cierre
+Esto es La Cuenta Animada. Cada decisión tiene un precio.
