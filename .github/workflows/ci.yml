@@ -1,4 +1,4 @@
-name: Cartoon Factory - Video de 60 segundos
+name: Cartoon Factory - Episodio completo con voz y sonido
 
 on:
   push:
@@ -9,36 +9,72 @@ permissions:
   contents: read
 
 jobs:
-  render-demo:
+  render-episode:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
+
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Instalar dependencias
-        run: npm install
-      - name: Instalar FFmpeg
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias de vídeo y audio
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+          npm install
+          python -m pip install --upgrade pip
+          python -m pip install piper-tts
+
+      - name: Descargar voz española de Piper
+        run: |
+          mkdir -p assets/voice out
+          curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx" -o assets/voice/es_MX-claude-high.onnx
+          curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx.json" -o assets/voice/es_MX-claude-high.onnx.json
+          test -s assets/voice/es_MX-claude-high.onnx
+          test -s assets/voice/es_MX-claude-high.onnx.json
+
+      - name: Generar narración con Piper
+        run: |
+          cat scripts/narracion.txt | piper --model assets/voice/es_MX-claude-high.onnx --output_file out/narracion.wav
+          test -s out/narracion.wav
+
+      - name: Crear música y efectos originales
+        run: python scripts/create_soundtrack.py
+
       - name: Preparar navegador de Remotion
         run: npx remotion browser ensure
-      - name: Preparar carpeta de salida
-        run: mkdir -p out
-      - name: Renderizar vídeo vertical de 60 segundos
-        run: npx remotion render src/remotion/index.ts LaCuentaAnimada out/la-crisis-de-una-casa.mp4 --codec=h264
-      - name: Verificar MP4 y duración
+
+      - name: Renderizar animación vertical de 60 segundos
+        run: npx remotion render src/remotion/index.ts LaCuentaAnimada out/video-sin-audio.mp4 --codec=h264
+
+      - name: Mezclar voz, música y efectos
         run: |
-          test -s out/la-crisis-de-una-casa.mp4
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/la-crisis-de-una-casa.mp4
-      - name: Guardar vídeo
+          ffmpeg -y -i out/video-sin-audio.mp4 -i out/narracion.wav -i out/banda-sonora.wav \
+            -filter_complex "[1:a]highpass=f=75,lowpass=f=11000,acompressor=threshold=0.12:ratio=3:attack=10:release=180:makeup=2[voice];[2:a]volume=0.23[music];[voice][music]amix=inputs=2:duration=first:dropout_transition=2,alimiter=limit=0.92[a]" \
+            -map 0:v:0 -map "[a]" -c:v copy -c:a aac -b:a 192k -t 60 -movflags +faststart \
+            out/la-cuenta-animada-crisis-2008.mp4
+          test -s out/la-cuenta-animada-crisis-2008.mp4
+
+      - name: Verificar duración, vídeo y audio
+        run: |
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name -of default=noprint_wrappers=1 out/la-cuenta-animada-crisis-2008.mp4
+          test "$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_type -of csv=p=0 out/la-cuenta-animada-crisis-2008.mp4)" = "audio"
+          DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/la-cuenta-animada-crisis-2008.mp4)
+          python -c "d=float('$DURATION'); assert 59.0 <= d <= 60.1, f'Duración inesperada: {d}'"
+
+      - name: Guardar episodio final
         uses: actions/upload-artifact@v4
         with:
-          name: la-cuenta-animada-crisis-2008-60s
-          path: out/la-crisis-de-una-casa.mp4
+          name: la-cuenta-animada-episodio-60s-con-voz-y-sonido
+          path: out/la-cuenta-animada-crisis-2008.mp4
           if-no-files-found: error
           retention-days: 7
