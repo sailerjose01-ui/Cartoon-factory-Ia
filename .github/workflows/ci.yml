@@ -1,4 +1,4 @@
-name: Cartoon Factory - Render de prueba
+name: Cartoon Factory - Video de 60 segundos
 
 on:
   push:
@@ -11,41 +11,34 @@ permissions:
 jobs:
   render-demo:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
-
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
-
       - name: Instalar dependencias
         run: npm install
-
       - name: Instalar FFmpeg
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-          ffmpeg -version
-          ffprobe -version
-
+      - name: Preparar navegador de Remotion
+        run: npx remotion browser ensure
       - name: Preparar carpeta de salida
         run: mkdir -p out
-
-      - name: Renderizar vídeo vertical de prueba
-        run: npm run remotion:render -- --codec=h264
-
-      - name: Verificar archivo MP4
+      - name: Renderizar vídeo vertical de 60 segundos
+        run: npx remotion render src/remotion/index.ts LaCuentaAnimada out/la-crisis-de-una-casa.mp4 --codec=h264
+      - name: Verificar MP4 y duración
         run: |
-          test -s out/escena.mp4
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/escena.mp4
-
-      - name: Guardar vídeo como artefacto
+          test -s out/la-crisis-de-una-casa.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/la-crisis-de-una-casa.mp4
+      - name: Guardar vídeo
         uses: actions/upload-artifact@v4
         with:
-          name: cartoon-factory-video-demo
-          path: out/escena.mp4
+          name: la-cuenta-animada-crisis-2008-60s
+          path: out/la-crisis-de-una-casa.mp4
           if-no-files-found: error
           retention-days: 7
