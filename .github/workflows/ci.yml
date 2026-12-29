@@ -1,0 +1,22 @@
+name: Cartoon Factory CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm install
+      - name: Install media tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg blender
+      - name: Install Piper TTS
+        run: python -m pip install --user piper-tts
+      - name: Check installed tools
+        run: node scripts/check-tools.mjs
