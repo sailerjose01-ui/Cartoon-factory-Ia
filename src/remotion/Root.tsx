@@ -123,6 +123,7 @@ const Scene = ({index,f}: {index:number;f:number}) => {
  const showTitle = index!==5;
  const titleTop = index===0?120:index===4?100:index===6?105:110;
  const titleSize = index===0?57:index===4?62:index===6?57:70;
+ const enter=ease(f,22);
  const progress=(index*SCENE+f)/(8*SCENE)*100;
  return <AbsoluteFill style={{background:C.ink,overflow:'hidden'}}>
   <Background f={f} kind={bgKind}/>
