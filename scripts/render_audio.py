@@ -27,10 +27,7 @@ def main():
     for i,(start,character,text) in enumerate(LINES,1):
         raw=OUT/f"voz-{i:02d}-raw.wav"
         final=OUT/f"voz-{i:02d}.wav"
-        run(["piper","--model",str(MODEL),"--output_file",str(raw)],)
-        # Piper recibe texto por stdin; se invoca con subprocess.run abajo.
-        # (La llamada anterior se sustituye inmediatamente por la ejecución con entrada.)
-        raw.unlink(missing_ok=True)
+        # Piper recibe el diálogo por stdin y guarda cada clip por separado.
         subprocess.run(["piper","--model",str(MODEL),"--output_file",str(raw)],input=text+"\n",text=True,check=True)
         if character=="carterin":
             # Timbre ligeramente más juvenil; conserva duración y tono natural.
