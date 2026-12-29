@@ -168,6 +168,7 @@ const Scene = ({index,f}: {index:number;f:number}) => {
     <div style={{position:'absolute',left:'5%',top:'39%',zIndex:9}}><DonMonedon f={f} scale={.82}/></div>
     <div style={{position:'absolute',right:'4%',top:'47%',zIndex:9}}><Carterin f={f} scale={.8}/></div>
     <div style={{position:'absolute',left:'33%',top:'54%',zIndex:8}}><PiggyBank f={f} empty/></div>
+    {Array.from({length:7},(_,i)=><div key={`tower-${i}`} style={{position:'absolute',left:`${43+(i%2)*5}%`,top:`${interpolate(f,[55,175],[72-i*7,68-i*7],{extrapolateRight:'clamp'})}%`,zIndex:12,opacity:ease(f-45,24)}}><CoinProp f={f+i} size={66}/></div>)}
     <div style={{position:'absolute',left:'43%',top:'58%',zIndex:11,transform:`translateY(${Math.sin(f/5)*8}px)`}}><CoinProp f={f} size={58}/></div>
     {Array.from({length:10},(_,i)=><div key={i} style={{position:'absolute',left:`${30+(i%4)*12}%`,top:`${interpolate(f,[45,175],[82-(i%3)*4,30+(i%4)*7],{extrapolateRight:'clamp'})}%`,zIndex:13,transform:`rotate(${f*4+i*33}deg) scale(${ease(f-35,25)})`}}><CoinProp f={f+i} size={54}/></div>)}
     <div style={{position:'absolute',left:'45%',top:'24%',zIndex:18,fontSize:90,color:C.gold,fontWeight:900,opacity:ease(f-80,25)}}>↟</div>
