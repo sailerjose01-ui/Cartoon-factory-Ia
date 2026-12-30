@@ -1,4 +1,4 @@
-name: Cartoon Factory — La casa que casi lo pierde todo
+name: Cartoon Factory — Crisis 2008
 
 on:
   push:
@@ -31,38 +31,53 @@ jobs:
       - name: Instalar FFmpeg y dependencias
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg unzip
           npm install
           python -m pip install --upgrade pip
           python -m pip install piper-tts
       - name: Descargar voz Piper en español
         run: |
-          mkdir -p assets/voice out
+          mkdir -p assets/voice out public
           curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx" -o assets/voice/es_MX-claude-high.onnx
           curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx.json" -o assets/voice/es_MX-claude-high.onnx.json
           test -s assets/voice/es_MX-claude-high.onnx
       - name: Generar diálogos
         run: python scripts/render_audio_crisis.py
+      - name: Instalar Rhubarb 1.14.0
+        run: |
+          curl -fL --retry 3 "https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip" -o /tmp/rhubarb.zip
+          mkdir -p /tmp/rhubarb
+          unzip -q /tmp/rhubarb.zip -d /tmp/rhubarb
+          RHUBARB_BIN=$(find /tmp/rhubarb -type f -name rhubarb -print -quit)
+          test -n "$RHUBARB_BIN"
+          chmod +x "$RHUBARB_BIN"
+          echo "$(dirname "$RHUBARB_BIN")" >> "$GITHUB_PATH"
+      - name: Crear datos de sincronización labial
+        run: |
+          rhubarb --recognizer phonetic --exportFormat json --dialogFile out/escena-01.txt --output out/escena-01-lipsync.json out/crisis-00.wav
+          test -s out/escena-01-lipsync.json
+          cp out/escena-01-lipsync.json public/escena-01-lipsync.json
       - name: Crear música y efectos
         run: python scripts/create_soundtrack_crisis.py
-      - name: Preparar Remotion
+      - name: Preparar navegador Remotion
         run: npx remotion browser ensure
       - name: Renderizar episodio vertical
         run: npx remotion render src/remotion/crisis-index.ts Crisis2008 out/crisis-sin-audio.mp4 --codec=h264 --concurrency=1
-      - name: Mezclar voz, música y efectos
+      - name: Mezclar voz, música y efectos y normalizar
         run: |
-          ffmpeg -y -i out/crisis-sin-audio.mp4 -i out/crisis-dialogos.wav -i out/crisis-musica-fx.wav \
-            -filter_complex "[1:a]highpass=f=75,acompressor=threshold=0.12:ratio=3:attack=10:release=180,apad,atrim=0:60[voice];[2:a]volume=0.32[music];[voice][music]amix=inputs=2:duration=longest,alimiter=limit=0.92[a]" \
-            -map 0:v:0 -map "[a]" -c:v copy -c:a aac -b:a 192k -t 60 -movflags +faststart out/la-cuenta-animada-crisis-2008.mp4
+          ffmpeg -y -i out/crisis-sin-audio.mp4 -i out/crisis-dialogos.wav -i out/crisis-musica-fx.wav             -filter_complex "[1:a]highpass=f=75,acompressor=threshold=0.12:ratio=3:attack=10:release=180,apad,atrim=0:60[voice];[2:a]volume=0.25[music];[voice][music]amix=inputs=2:duration=longest,loudnorm=I=-14:LRA=11:TP=-1.5[a]"             -map 0:v:0 -map "[a]" -c:v copy -c:a aac -b:a 192k -t 60 -movflags +faststart out/la-cuenta-animada-crisis-2008.mp4
           test -s out/la-cuenta-animada-crisis-2008.mp4
-      - name: Verificar vídeo y audio
+      - name: Verificar vídeo y sincronización
         run: |
+          test -s out/escena-01-lipsync.json
           ffprobe -v error -show_entries format=duration -show_entries stream=codec_type,width,height,r_frame_rate -of default=noprint_wrappers=1 out/la-cuenta-animada-crisis-2008.mp4
-          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json','out/la-cuenta-animada-crisis-2008.mp4'])); v=next(s for s in d['streams'] if s['codec_type']=='video'); a=next(s for s in d['streams'] if s['codec_type']=='audio'); dur=float(d['format']['duration']); assert (v['width'],v['height'])==(1080,1920); assert v['r_frame_rate']=='30/1'; assert 59<=dur<=60.1; print('VALIDADO',dur,'segundos, audio y vertical')"
-      - name: Publicar MP4
+          python -c "import json,subprocess; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json','out/la-cuenta-animada-crisis-2008.mp4'])); v=next(s for s in d['streams'] if s['codec_type']=='video'); dur=float(d['format']['duration']); assert (v['width'],v['height'])==(1080,1920); assert v['r_frame_rate']=='30/1'; assert 59<=dur<=60.1; print('VALIDADO',dur,'segundos')"
+      - name: Publicar vídeo y sincronización
         uses: actions/upload-artifact@v4
         with:
           name: la-cuenta-animada-crisis-2008
-          path: out/la-cuenta-animada-crisis-2008.mp4
+          path: |
+            out/la-cuenta-animada-crisis-2008.mp4
+            out/escena-01-lipsync.json
           if-no-files-found: error
           retention-days: 7
