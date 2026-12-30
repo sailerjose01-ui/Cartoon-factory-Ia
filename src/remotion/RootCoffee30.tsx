@@ -36,7 +36,7 @@ const Bike=({f=0}:any)=><div style={{position:'relative',width:520,height:330,tr
  </svg></div>;
 const Stack=({f=0,count=30}:any)=><div style={{position:'absolute',left:'50%',bottom:310,transform:'translateX(-50%)',width:700,height:850}}>
  {Array.from({length:count},(_,i)=>{
-  const visible=clamp((f-12-i*1.1)/12,0,1);
+  const visible=clamp((f-12-i*.45)/8,0,1);
   const col=i%7,row=Math.floor(i/7);
   return <div key={i} style={{position:'absolute',left:col*96+4,top:760-row*48+(1-visible)*150,opacity:visible,transform:`scale(${.48+visible*.12}) rotate(${(i%2?1:-1)*3}deg)`}}><Cup f={f+i} size={.58}/></div>;
  })}
