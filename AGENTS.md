@@ -30,3 +30,7 @@ Read the relevant skill before planning or changing video work:
 The third-party skill documents above are reproduced in this repository under their respective MIT licenses. Original sources:
 - https://github.com/iart-ai/motion-skills
 - https://github.com/iart-ai/tiktok-video-skills
+
+
+## Mandatory six-skill execution and quality gate
+For every new or revised video, read and apply **all six** skill files listed above, not only the Remotion skill. Follow `docs/VIDEO_QUALITY_GATE.md` before implementation and before delivery. Record a concise pre-production plan (one idea, timed beats, art direction, motion hierarchy, hook, caption timing and audio plan). Do not call a render complete until the full MP4 has been generated, representative frames inspected, audio listened to, and ffprobe checks passed. Phrase-level captions are acceptable when only phrase timing exists; never label them word-synced. If any quality gate fails, fix and rerender.
