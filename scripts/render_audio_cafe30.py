@@ -12,7 +12,8 @@ LINES=[
  (10.15,"Pero lo tomo todos los días."),
  (15.15,"¡Espera! ¿Todo eso gasté?"),
  (20.15,"¡Podría estar más cerca de mi bicicleta!"),
- (25.10,"¿Qué pequeño gasto te aleja de tu meta? En el próximo episodio: compras impulsivas."),
+ (25.10,"¿Qué pequeño gasto te aleja de tu meta?"),
+ (28.00,"En el próximo episodio: compras impulsivas."),
 ]
 def run(args): subprocess.run(args,check=True)
 def main():
@@ -30,5 +31,5 @@ def main():
  filters.append("".join(labels)+f"amix=inputs={len(labels)}:duration=longest,apad,atrim=0:30,alimiter=limit=0.92[voice]")
  run(["ffmpeg","-y",*inputs,"-filter_complex",";".join(filters),"-map","[voice]","-ar",str(SR),"-ac","2",str(OUT/"cafe30-dialogos.wav")])
  for i in range(len(LINES)): (OUT/f"cafe30-voz-{i+1}.wav").unlink(missing_ok=True)
- print("6 intervenciones generadas con la misma voz masculina Piper.")
+ print("7 intervenciones generadas con la misma voz masculina Piper.")
 if __name__=="__main__": main()
