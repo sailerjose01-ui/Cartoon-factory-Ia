@@ -20,7 +20,8 @@ Los valores de demostración deben cambiarse por precios reales antes de publica
 | 0:10–0:15 | Pero lo tomo todos los días. |
 | 0:15–0:20 | ¡Espera! ¿Todo eso gasté? |
 | 0:20–0:25 | ¡Podría estar más cerca de mi bicicleta! |
-| 0:25–0:30 | ¿Qué pequeño gasto te aleja de tu meta? En el próximo episodio: compras impulsivas. |
+| 0:25–0:28 | ¿Qué pequeño gasto te aleja de tu meta? |
+| 0:28–0:30 | En el próximo episodio: compras impulsivas. |
 
 ## Producción
 - Remotion: composición vertical, Carterín, tazas acumulándose, cámara y textos animados.
