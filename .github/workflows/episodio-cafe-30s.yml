@@ -1,16 +1,23 @@
 name: La Cuenta Animada — Café diario 30s
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/remotion/RootCoffee30.tsx'
+      - 'scripts/render_audio_cafe30.py'
+      - 'scripts/create_soundtrack_cafe30.py'
+      - '.github/workflows/episodio-cafe-30s.yml'
   workflow_dispatch:
     inputs:
       coffee_price:
-        description: Precio de un café en COP
+        description: Precio de un café en USD
         required: true
-        default: '6000'
+        default: '3'
         type: string
       target_price:
-        description: Precio de la meta/bicicleta en COP
+        description: Precio de la meta/bicicleta en USD
         required: true
-        default: '900000'
+        default: '500'
         type: string
       target_name:
         description: Nombre de la meta
@@ -52,9 +59,9 @@ jobs:
         run: npx remotion browser ensure
       - name: Renderizar animación de 30 segundos
         env:
-          COFFEE_PRICE: ${{ inputs.coffee_price }}
-          TARGET_PRICE: ${{ inputs.target_price }}
-          TARGET_NAME: ${{ inputs.target_name }}
+          COFFEE_PRICE: ${{ inputs.coffee_price || '3' }}
+          TARGET_PRICE: ${{ inputs.target_price || '500' }}
+          TARGET_NAME: ${{ inputs.target_name || 'tu bicicleta' }}
         run: |
           node -e "const fs=require('fs');const p={coffeePrice:Number(process.env.COFFEE_PRICE),targetPrice:Number(process.env.TARGET_PRICE),targetName:process.env.TARGET_NAME};if(!Number.isFinite(p.coffeePrice)||p.coffeePrice<=0||!Number.isFinite(p.targetPrice)||p.targetPrice<=0)throw Error('Los precios deben ser números positivos');fs.writeFileSync('out/props.json',JSON.stringify(p))"
           npx remotion render src/remotion/coffee30-index.ts CafeDiario30 out/cafe30-sin-audio.mp4 --props="$(cat out/props.json)" --codec=h264 --concurrency=1
