@@ -3,11 +3,11 @@
 **Marca:** La Cuenta Animada — Cada decisión tiene un precio.  
 **Duración:** 30 s · 1080×1920 · 30 FPS · 6 bloques de 5 s.  
 **Personaje:** Carterín.  
-**Voz:** masculina, español latino (modelo Piper `es_MX-claude-high`), misma voz en las seis intervenciones; sin pitch shift artificial.
+**Voz:** masculina, español latino (modelo Piper `es_MX-claude-high`), misma voz en las siete intervenciones; sin pitch shift artificial.
 
 ## Valores editables
-- Precio diario del café: `coffeePrice` (por defecto de demostración: 6.000 COP).
-- Precio de la bicicleta/meta: `targetPrice` (por defecto de demostración: 900.000 COP).
+- Precio diario del café: `coffeePrice` (por defecto de demostración: 3 USD).
+- Precio de la bicicleta/meta: `targetPrice` (por defecto de demostración: 500 USD).
 - Nombre de la meta: `targetName` (por defecto: tu bicicleta).
 
 Los valores de demostración deben cambiarse por precios reales antes de publicar. La operación que aparece junta en pantalla es **precio del café × 30 días = total mensual**. La pila es una metáfora visual del gasto acumulado y se convierte en la bicicleta/meta.
@@ -25,10 +25,10 @@ Los valores de demostración deben cambiarse por precios reales antes de publica
 
 ## Producción
 - Remotion: composición vertical, Carterín, tazas acumulándose, cámara y textos animados.
-- Piper: seis clips con una voz masculina constante.
+- Piper: siete clips con una voz masculina constante.
 - FFmpeg: mezcla voz, música original y efectos de monedas, vapor, impacto y transición.
 - GitHub Actions: render automático y artefacto MP4 descargable.
 - Rhubarb no se usa en esta versión; el movimiento de boca todavía no tiene sincronización fonética real.
 
 ## Render
-En GitHub: **Actions → La Cuenta Animada — Café diario 30s → Run workflow**. Descarga el artefacto `la-cuenta-animada-cafe-30s`.
+El workflow se ejecuta automáticamente cuando se actualiza el código de producción en la rama main. También puede iniciarse manualmente desde **Actions → La Cuenta Animada — Café diario 30s → Run workflow**. Descarga el artefacto `la-cuenta-animada-cafe-30s`.
