@@ -19,6 +19,9 @@ Every new video task must use all six repository skills before implementation. D
 - Captions: large high-contrast phrase-level captions inside mobile-safe areas. No fake word-level timing.
 - No copyrighted footage or music.
 
+## Proof render request — 2026-12-30
+The user requested a 10-second proof render. Run the `proof-10s.yml` workflow and review the resulting MP4 before delivery.
+
 ## Mandatory render QA
 1. Install and type-check/build the composition.
 2. Render the complete MP4; do not call source code a finished video.
