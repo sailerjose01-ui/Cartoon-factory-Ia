@@ -45,6 +45,7 @@ const Scene=({index,f,coffeePrice,targetPrice,targetName}:any)=>{
  const enter=ease(f,20),bob=Math.sin(f/6)*9;
  const price=(coffeePrice*30).toLocaleString('es-CO');
  const target=targetPrice.toLocaleString('es-CO');
+ const caption=index===5 && f>=90 ? dialogues[6] : dialogues[index];
  const headline=[
   <>¿DÓNDE SE FUE<br/>TU DINERO?</>,
   <>SOLO <span style={{color:C.gold}}>${coffeePrice.toLocaleString('es-CO')}</span> COP</>,
@@ -90,7 +91,7 @@ const Scene=({index,f,coffeePrice,targetPrice,targetName}:any)=>{
    <div style={{position:'absolute',top:820,right:35,transform:'scale(.75)'}}><Bike f={f}/></div>
    <div style={{position:'absolute',top:1350,left:75,right:75,background:C.dark,color:C.cream,borderRadius:25,padding:28,textAlign:'center',fontSize:35,fontWeight:900}}>PRÓXIMO EPISODIO:<br/><span style={{color:C.gold}}>COMPRAS IMPULSIVAS</span></div>
   </>}
-  <div style={{position:'absolute',bottom:155,left:70,right:70,background:C.paper,border:'5px solid #80543a',borderRadius:22,padding:'18px 24px',fontFamily:'Arial',fontSize:31,fontWeight:900,lineHeight:1.2,color:C.dark,textAlign:'center',boxShadow:'0 8px 0 #75452d',zIndex:40}}>{dialogues[index]}</div>\n  <div style={{position:'absolute',bottom:90,left:55,right:55,height:10,background:'#0002',borderRadius:10}}><div style={{height:10,width:`${((index*SCENE+f)/900)*100}%`,background:C.gold,borderRadius:10}}/></div>
+  <div style={{position:'absolute',bottom:155,left:70,right:70,background:C.paper,border:'5px solid #80543a',borderRadius:22,padding:'18px 24px',fontFamily:'Arial',fontSize:31,fontWeight:900,lineHeight:1.2,color:C.dark,textAlign:'center',boxShadow:'0 8px 0 #75452d',zIndex:40}}>{caption}</div>\n  <div style={{position:'absolute',bottom:90,left:55,right:55,height:10,background:'#0002',borderRadius:10}}><div style={{height:10,width:`${((index*SCENE+f)/900)*100}%`,background:C.gold,borderRadius:10}}/></div>
   <div style={{position:'absolute',bottom:35,left:0,right:0,textAlign:'center',fontSize:22,fontWeight:900,letterSpacing:3,color:C.dark}}>CADA DECISIÓN TIENE UN PRECIO</div>
  </AbsoluteFill>;
 };
