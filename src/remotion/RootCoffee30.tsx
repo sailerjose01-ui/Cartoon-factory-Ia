@@ -69,10 +69,10 @@ const Scene=({index,f,coffeePrice,targetPrice,targetName}:any)=>{
   {index===2&&<>
    <div style={{position:'absolute',top:650,left:190}}><Character f={f}/></div>
    <div style={{position:'absolute',left:430,top:1000,transform:`translateY(${bob}px)`}}><Cup f={f}/></div>
-   <Stack f={f}/>
+   <Stack f={f} count={30}/>
   </>}
   {index===3&&<>
-   <div style={{position:'absolute',top:600,left:30,transform:`scale(${.72+enter*.28})`}}><Stack f={f+40}/></div>
+   <div style={{position:'absolute',top:600,left:30,transform:`scale(${.72+enter*.28})`}}><Stack f={f+40} count={Math.max(30,Math.ceil(targetPrice/Math.max(1,coffeePrice*30))*30)}/></div>
    <div style={{position:'absolute',top:1160,left:85,right:85,background:C.paper,border:'8px solid #80543a',borderRadius:28,padding:30,textAlign:'center',boxShadow:'0 14px 0 #75452d'}}>
     <div style={{fontSize:42,fontWeight:900,color:C.dark}}>${coffeePrice.toLocaleString('es-CO')} COP × 30 días</div>
     <div style={{fontSize:32,fontWeight:900,color:C.brown,margin:'16px 0'}}>=</div>
@@ -81,7 +81,7 @@ const Scene=({index,f,coffeePrice,targetPrice,targetName}:any)=>{
    <div style={{position:'absolute',top:1600,left:80,right:80,fontSize:30,textAlign:'center',fontWeight:900,color:C.dark}}>EL TOTAL SE ACUMULA</div>
   </>}
   {index===4&&<>
-   <div style={{position:'absolute',top:650,left:10,transform:'scale(.82)'}}><Stack f={f+100}/></div>
+   <div style={{position:'absolute',top:650,left:10,transform:'scale(.82)'}}><Stack f={f+100} count={Math.max(30,Math.ceil(targetPrice/Math.max(1,coffeePrice*30))*30)}/></div>
    <div style={{position:'absolute',top:910,left:265}}><Bike f={f}/></div>
    <div style={{position:'absolute',top:1370,left:90,right:90,textAlign:'center',fontSize:40,fontWeight:900,color:C.dark}}>UNA META QUE PARECÍA LEJOS</div>
   </>}
@@ -90,7 +90,7 @@ const Scene=({index,f,coffeePrice,targetPrice,targetName}:any)=>{
    <div style={{position:'absolute',top:820,right:35,transform:'scale(.75)'}}><Bike f={f}/></div>
    <div style={{position:'absolute',top:1350,left:75,right:75,background:C.dark,color:C.cream,borderRadius:25,padding:28,textAlign:'center',fontSize:35,fontWeight:900}}>PRÓXIMO EPISODIO:<br/><span style={{color:C.gold}}>COMPRAS IMPULSIVAS</span></div>
   </>}
-  <div style={{position:'absolute',bottom:90,left:55,right:55,height:10,background:'#0002',borderRadius:10}}><div style={{height:10,width:`${((index*SCENE+f)/900)*100}%`,background:C.gold,borderRadius:10}}/></div>
+  <div style={{position:'absolute',bottom:155,left:70,right:70,background:C.paper,border:'5px solid #80543a',borderRadius:22,padding:'18px 24px',fontFamily:'Arial',fontSize:31,fontWeight:900,lineHeight:1.2,color:C.dark,textAlign:'center',boxShadow:'0 8px 0 #75452d',zIndex:40}}>{dialogues[index]}</div>\n  <div style={{position:'absolute',bottom:90,left:55,right:55,height:10,background:'#0002',borderRadius:10}}><div style={{height:10,width:`${((index*SCENE+f)/900)*100}%`,background:C.gold,borderRadius:10}}/></div>
   <div style={{position:'absolute',bottom:35,left:0,right:0,textAlign:'center',fontSize:22,fontWeight:900,letterSpacing:3,color:C.dark}}>CADA DECISIÓN TIENE UN PRECIO</div>
  </AbsoluteFill>;
 };
