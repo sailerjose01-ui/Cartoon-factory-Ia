@@ -4,6 +4,15 @@ import {AbsoluteFill, Composition, interpolate, useCurrentFrame} from 'remotion'
 const W=1080,H=1920,FPS=30,SCENE=150;
 const C={ink:'#2b211b',cream:'#fff1d5',gold:'#f5bd45',brown:'#75452d',dark:'#432a20',orange:'#ed8b50',paper:'#fffaf0',green:'#547b57'};
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
+const dialogues=[
+ '¿A dónde se fue mi dinero este mes?',
+ 'Es solo un cafecito, no pasa nada.',
+ 'Pero lo tomo todos los días.',
+ '¡Espera! ¿Todo eso gasté?',
+ '¡Podría estar más cerca de mi bicicleta!',
+ '¿Qué pequeño gasto te aleja de tu meta?',
+ 'En el próximo episodio: compras impulsivas.'
+];
 const ease=(f:number,d=18)=>interpolate(f,[0,d],[0,1],{extrapolateRight:'clamp'});
 const Title=({children,size=68,color=C.dark}:any)=><div style={{fontFamily:'Arial Black,Arial,sans-serif',fontWeight:900,fontSize:size,lineHeight:1.08,color,textAlign:'center',textShadow:'0 3px 0 #fff8'}}>{children}</div>;
 const Character=({f=0,shocked=false}:any)=>{
@@ -44,13 +53,14 @@ const Stack=({f=0,count=30}:any)=><div style={{position:'absolute',left:'50%',bo
 const Scene=({index,f,coffeePrice,targetPrice,targetName}:any)=>{
  const enter=ease(f,20),bob=Math.sin(f/6)*9;
  const price=(coffeePrice*30).toLocaleString('en-US');
- const target=targetPrice.toLocaleString('es-CO');
+ const coffee=coffeePrice.toLocaleString('en-US');
+ const goal=targetPrice.toLocaleString('en-US');
  const caption=index===5 && f>=90 ? dialogues[6] : dialogues[index];
  const headline=[
   <>¿DÓNDE SE FUE<br/>TU DINERO?</>,
-  <>SOLO <span style={{color:C.gold}}>${coffeePrice.toLocaleString('es-CO')}</span> USD</>,
+  <>SOLO <span style={{color:C.gold}}>${coffee} USD</span></>,
   <>UNA TAZA<br/>CADA DÍA</>,
-  <>30 DÍAS DESPUÉS:<br/><span style={{color:C.gold}}>${price} COP</span></>,
+  <>30 DÍAS DESPUÉS:<br/><span style={{color:C.gold}}>${price} USD</span></>,
   <>ESO PODRÍA SER<br/><span style={{color:C.gold}}>{targetName.toUpperCase()}</span></>,
   <>¿QUÉ GASTO TE<br/>ALEJA DE TU META?</>
  ];
@@ -75,16 +85,16 @@ const Scene=({index,f,coffeePrice,targetPrice,targetName}:any)=>{
   {index===3&&<>
    <div style={{position:'absolute',top:600,left:30,transform:`scale(${.72+enter*.28})`}}><Stack f={f+40} count={Math.max(30,Math.ceil(targetPrice/Math.max(1,coffeePrice*30))*30)}/></div>
    <div style={{position:'absolute',top:1160,left:85,right:85,background:C.paper,border:'8px solid #80543a',borderRadius:28,padding:30,textAlign:'center',boxShadow:'0 14px 0 #75452d'}}>
-    <div style={{fontSize:42,fontWeight:900,color:C.dark}}>${coffeePrice.toLocaleString('es-CO')} COP × 30 días</div>
+    <div style={{fontSize:42,fontWeight:900,color:C.dark}}>${coffee} USD × 30 días</div>
     <div style={{fontSize:32,fontWeight:900,color:C.brown,margin:'16px 0'}}>=</div>
-    <div style={{fontSize:64,fontWeight:900,color:'#b97819'}}>${price} COP</div>
+    <div style={{fontSize:64,fontWeight:900,color:'#b97819'}}>${price} USD</div>
    </div>
    <div style={{position:'absolute',top:1600,left:80,right:80,fontSize:30,textAlign:'center',fontWeight:900,color:C.dark}}>EL TOTAL SE ACUMULA</div>
   </>}
   {index===4&&<>
    <div style={{position:'absolute',top:650,left:10,transform:'scale(.82)'}}><Stack f={f+100} count={Math.max(30,Math.ceil(targetPrice/Math.max(1,coffeePrice*30))*30)}/></div>
    <div style={{position:'absolute',top:910,left:265}}><Bike f={f}/></div>
-   <div style={{position:'absolute',top:1370,left:90,right:90,textAlign:'center',fontSize:40,fontWeight:900,color:C.dark}}>UNA META QUE PARECÍA LEJOS</div>
+   <div style={{position:'absolute',top:1370,left:90,right:90,textAlign:'center',fontSize:40,fontWeight:900,color:C.dark}}>META: ${goal} USD</div>
   </>}
   {index===5&&<>
    <div style={{position:'absolute',top:700,left:70}}><Character f={f} shocked/></div>
