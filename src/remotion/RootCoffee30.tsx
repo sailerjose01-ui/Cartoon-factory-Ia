@@ -34,11 +34,11 @@ const Bike=({f=0}:any)=><div style={{position:'relative',width:520,height:330,tr
   <path d="M185 96 L235 96 M330 92 L370 92 M350 100 L375 65" stroke="#3d3028" strokeWidth="13" strokeLinecap="round"/>
   <circle cx="280" cy="245" r="13" fill="#f5bd45"/>
  </svg></div>;
-const Stack=({f=0}:any)=><div style={{position:'absolute',left:'50%',bottom:310,transform:'translateX(-50%)',width:680,height:760}}>
- {Array.from({length:30},(_,i)=>{
-  const visible=clamp((f-12-i*2.7)/12,0,1);
-  const col=i%5,row=Math.floor(i/5);
-  return <div key={i} style={{position:'absolute',left:col*124+4,top:610-row*100+(1-visible)*150,opacity:visible,transform:`scale(${.72+visible*.28}) rotate(${(i%2?1:-1)*3}deg)`}}><Cup f={f+i} size={.58}/></div>;
+const Stack=({f=0,count=30}:any)=><div style={{position:'absolute',left:'50%',bottom:310,transform:'translateX(-50%)',width:700,height:850}}>
+ {Array.from({length:count},(_,i)=>{
+  const visible=clamp((f-12-i*1.1)/12,0,1);
+  const col=i%7,row=Math.floor(i/7);
+  return <div key={i} style={{position:'absolute',left:col*96+4,top:760-row*48+(1-visible)*150,opacity:visible,transform:`scale(${.48+visible*.12}) rotate(${(i%2?1:-1)*3}deg)`}}><Cup f={f+i} size={.58}/></div>;
  })}
  </div>;
 const Scene=({index,f,coffeePrice,targetPrice,targetName}:any)=>{
