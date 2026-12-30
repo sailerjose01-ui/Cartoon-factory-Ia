@@ -49,7 +49,7 @@ const Person = ({f=0, kind='mateo', worried=false, reacting=false, cues=[]}:{f?:
 
 const House = ({f=0,collapse=false}:{f?:number;collapse?:boolean}) => {
   const fall = collapse ? spring({frame:f-67,fps:FPS,config:{damping:17,stiffness:95,mass:1.15}}) : 0;
-  const shakeOn = collapse ? interpolate(f,[18,30,66],[0,1,1],{extrapolateRight:'clamp'}) : 0;
+  const shakeOn = collapse ? interpolate(f,[18,30,66],[0,1,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'}) : 0;
   const shakeX = shakeOn*Math.sin(f*2.8)*10;
   const shakeR = shakeOn*Math.sin(f*3.2)*2.6;
   const drop = fall*520;
