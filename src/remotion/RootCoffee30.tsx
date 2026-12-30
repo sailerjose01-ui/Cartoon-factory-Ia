@@ -43,12 +43,12 @@ const Stack=({f=0,count=30}:any)=><div style={{position:'absolute',left:'50%',bo
  </div>;
 const Scene=({index,f,coffeePrice,targetPrice,targetName}:any)=>{
  const enter=ease(f,20),bob=Math.sin(f/6)*9;
- const price=(coffeePrice*30).toLocaleString('es-CO');
+ const price=(coffeePrice*30).toLocaleString('en-US');
  const target=targetPrice.toLocaleString('es-CO');
  const caption=index===5 && f>=90 ? dialogues[6] : dialogues[index];
  const headline=[
   <>¿DÓNDE SE FUE<br/>TU DINERO?</>,
-  <>SOLO <span style={{color:C.gold}}>${coffeePrice.toLocaleString('es-CO')}</span> COP</>,
+  <>SOLO <span style={{color:C.gold}}>${coffeePrice.toLocaleString('es-CO')}</span> USD</>,
   <>UNA TAZA<br/>CADA DÍA</>,
   <>30 DÍAS DESPUÉS:<br/><span style={{color:C.gold}}>${price} COP</span></>,
   <>ESO PODRÍA SER<br/><span style={{color:C.gold}}>{targetName.toUpperCase()}</span></>,
@@ -95,8 +95,8 @@ const Scene=({index,f,coffeePrice,targetPrice,targetName}:any)=>{
   <div style={{position:'absolute',bottom:35,left:0,right:0,textAlign:'center',fontSize:22,fontWeight:900,letterSpacing:3,color:C.dark}}>CADA DECISIÓN TIENE UN PRECIO</div>
  </AbsoluteFill>;
 };
-const Video=({coffeePrice=6000,targetPrice=900000,targetName='tu bicicleta'}:any)=>{
+const Video=({coffeePrice=3,targetPrice=500,targetName='tu bicicleta'}:any)=>{
  const frame=useCurrentFrame(),index=Math.min(5,Math.floor(frame/SCENE)),local=frame-index*SCENE;
  return <Scene index={index} f={local} coffeePrice={coffeePrice} targetPrice={targetPrice} targetName={targetName}/>;
 };
-export const RootCoffee30:React.FC=()=> <Composition id="CafeDiario30" component={Video} durationInFrames={900} fps={FPS} width={W} height={H} defaultProps={{coffeePrice:6000,targetPrice:900000,targetName:'tu bicicleta'}} />;
+export const RootCoffee30:React.FC=()=> <Composition id="CafeDiario30" component={Video} durationInFrames={900} fps={FPS} width={W} height={H} defaultProps={{coffeePrice:3,targetPrice:500,targetName:'tu bicicleta'}} />;
