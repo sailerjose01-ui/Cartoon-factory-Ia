@@ -69,3 +69,5 @@ const Scene=()=>{
  </AbsoluteFill>;
 };
 export const RootProof10=()=> <Composition id="Proof10" component={Scene} durationInFrames={D} fps={FPS} width={W} height={H}/>;
+
+// Proof render trigger: generate the 10-second La Cuenta Animada MP4 via GitHub Actions.
