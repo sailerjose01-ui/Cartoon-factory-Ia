@@ -1,0 +1,64 @@
+name: La Cuenta Animada — Proof 10s
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/remotion/RootProof10.tsx'
+      - 'src/remotion/proof10-index.tsx'
+      - 'scripts/render_audio_proof10.py'
+      - 'scripts/create_soundtrack_proof10.py'
+      - '.github/workflows/proof-10s.yml'
+      - 'docs/VIDEO_QUALITY_GATE.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg and dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm install
+          python -m pip install --upgrade pip
+          python -m pip install piper-tts
+      - name: Download male Spanish Piper voice
+        run: |
+          mkdir -p assets/voice out
+          curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx" -o assets/voice/es_MX-claude-high.onnx
+          curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx.json" -o assets/voice/es_MX-claude-high.onnx.json
+          test -s assets/voice/es_MX-claude-high.onnx
+          test -s assets/voice/es_MX-claude-high.onnx.json
+      - name: Generate male narration
+        run: python scripts/render_audio_proof10.py
+      - name: Generate original music and sound effects
+        run: python scripts/create_soundtrack_proof10.py
+      - name: Prepare Remotion browser
+        run: npx remotion browser ensure
+      - name: Render 10-second vertical animation
+        run: npx remotion render src/remotion/proof10-index.tsx Proof10 out/proof10-silent.mp4 --codec=h264 --concurrency=1
+      - name: Mix voice, music and sound effects
+        run: |
+          ffmpeg -y -i out/proof10-silent.mp4 -i out/proof10-voice.wav -i out/proof10-music-fx.wav \
+            -filter_complex "[1:a]highpass=f=75,lowpass=f=11000,acompressor=threshold=0.12:ratio=3:attack=10:release=180,apad,atrim=0:10[voice];[2:a]volume=0.24[music];[voice][music]amix=inputs=2:duration=first:dropout_transition=0,alimiter=limit=0.92[a]" \
+            -map 0:v:0 -map "[a]" -c:v copy -c:a aac -b:a 192k -t 10 -movflags +faststart out/la-cuenta-animada-prueba-10s.mp4
+          test -s out/la-cuenta-animada-prueba-10s.mp4
+      - name: Validate resolution, fps, duration and audio
+        run: |
+          python -c "import json,subprocess; p='out/la-cuenta-animada-prueba-10s.mp4'; d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',p])); v=next(s for s in d['streams'] if s['codec_type']=='video'); a=next(s for s in d['streams'] if s['codec_type']=='audio'); dur=float(d['format']['duration']); assert (v['width'],v['height'])==(1080,1920); assert v['r_frame_rate']=='30/1'; assert 9.95<=dur<=10.1; assert a['codec_name']=='aac'; print('PASS: 1080x1920, 30fps, 10s, AAC audio')"
+      - name: Upload MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: la-cuenta-animada-prueba-10s
+          path: out/la-cuenta-animada-prueba-10s.mp4
+          if-no-files-found: error
+          retention-days: 7
