@@ -40,3 +40,15 @@ ffmpeg -y -i out/video-sin-audio.mp4 -i out/dialogos.wav -i out/banda-sonora.wav
 - Rhubarb: pendiente de integración fonética real; por ahora la boca tiene movimiento procedural.
 - Blender: no requerido para este episodio 2D.
 - GitHub Actions: automatiza el render en runner de GitHub.
+
+## Episodio de 30 segundos — El café diario
+
+Nuevo flujo manual: **Actions → La Cuenta Animada — Café diario 30s → Run workflow**. Permite introducir el precio real del café, el precio de la meta y su nombre. El MP4 aparece como artefacto `la-cuenta-animada-cafe-30s`.
+
+- Composición: `src/remotion/coffee30-index.ts`.
+- Guion y producción: [docs/EPISODIO_CAFE_30S.md](docs/EPISODIO_CAFE_30S.md).
+- Voz: Piper `es_MX-claude-high`, masculina y constante para Carterín.
+- Audio: música y efectos originales mezclados con FFmpeg.
+- Subtítulos: diálogos completos por bloque de cinco segundos; sincronía por bloque, no palabra a palabra.
+
+Los precios iniciales del workflow son valores de demostración (6.000 COP por café y 900.000 COP para la bicicleta); cámbialos por los valores reales antes de publicar.
