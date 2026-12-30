@@ -52,3 +52,7 @@ Nuevo flujo manual: **Actions → La Cuenta Animada — Café diario 30s → Run
 - Subtítulos: diálogos completos por bloque de cinco segundos; sincronía por bloque, no palabra a palabra.
 
 Los precios iniciales del workflow son valores de demostración (6.000 COP por café y 900.000 COP para la bicicleta); cámbialos por los valores reales antes de publicar.
+
+
+## Mandatory quality process
+All six Motion Skills must be read and applied to every new video. The checklist and proof render are documented in [docs/VIDEO_QUALITY_GATE.md](docs/VIDEO_QUALITY_GATE.md). The 10-second proof composition is `src/remotion/RootProof10.tsx`; run it from **Actions → La Cuenta Animada — Proof 10s → Run workflow**. Download artifact `la-cuenta-animada-prueba-10s` after the workflow succeeds. A successful render is not considered visually approved until representative frames and the full audio have been inspected.
