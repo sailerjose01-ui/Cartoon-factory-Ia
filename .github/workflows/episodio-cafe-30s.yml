@@ -1,0 +1,74 @@
+name: La Cuenta Animada — Café diario 30s
+on:
+  workflow_dispatch:
+    inputs:
+      coffee_price:
+        description: Precio de un café en COP
+        required: true
+        default: '6000'
+        type: string
+      target_price:
+        description: Precio de la meta/bicicleta en COP
+        required: true
+        default: '900000'
+        type: string
+      target_name:
+        description: Nombre de la meta
+        required: true
+        default: 'tu bicicleta'
+        type: string
+permissions:
+  contents: read
+jobs:
+  render-cafe-30s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm install
+          python -m pip install --upgrade pip
+          python -m pip install piper-tts
+      - name: Descargar voz masculina Piper en español
+        run: |
+          mkdir -p assets/voice out
+          curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx" -o assets/voice/es_MX-claude-high.onnx
+          curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx.json" -o assets/voice/es_MX-claude-high.onnx.json
+          test -s assets/voice/es_MX-claude-high.onnx
+      - name: Generar diálogos masculinos
+        run: python scripts/render_audio_cafe30.py
+      - name: Crear música y efectos
+        run: python scripts/create_soundtrack_cafe30.py
+      - name: Preparar Remotion
+        run: npx remotion browser ensure
+      - name: Renderizar animación de 30 segundos
+        env:
+          COFFEE_PRICE: ${{ inputs.coffee_price }}
+          TARGET_PRICE: ${{ inputs.target_price }}
+          TARGET_NAME: ${{ inputs.target_name }}
+        run: |
+          node -e "const fs=require('fs');const p={coffeePrice:Number(process.env.COFFEE_PRICE),targetPrice:Number(process.env.TARGET_PRICE),targetName:process.env.TARGET_NAME};if(!Number.isFinite(p.coffeePrice)||p.coffeePrice<=0||!Number.isFinite(p.targetPrice)||p.targetPrice<=0)throw Error('Los precios deben ser números positivos');fs.writeFileSync('out/props.json',JSON.stringify(p))"
+          npx remotion render src/remotion/coffee30-index.ts CafeDiario30 out/cafe30-sin-audio.mp4 --props="$(cat out/props.json)" --codec=h264 --concurrency=1
+      - name: Mezclar voz, música y efectos
+        run: |
+          ffmpeg -y -i out/cafe30-sin-audio.mp4 -i out/cafe30-dialogos.wav -i out/cafe30-musica-fx.wav             -filter_complex "[1:a]highpass=f=75,acompressor=threshold=0.12:ratio=3:attack=10:release=180,apad,atrim=0:30[voice];[2:a]volume=0.28[music];[voice][music]amix=inputs=2:duration=longest,alimiter=limit=0.92[a]"             -map 0:v:0 -map "[a]" -c:v copy -c:a aac -b:a 192k -t 30 -movflags +faststart out/la-cuenta-animada-cafe-30s.mp4
+          test -s out/la-cuenta-animada-cafe-30s.mp4
+      - name: Verificar MP4
+        run: |
+          ffprobe -v error -show_entries format=duration -show_entries stream=codec_type,width,height,r_frame_rate -of default=noprint_wrappers=1 out/la-cuenta-animada-cafe-30s.mp4
+          python -c "import json,subprocess;d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json','out/la-cuenta-animada-cafe-30s.mp4']));v=next(s for s in d['streams'] if s['codec_type']=='video');a=next(s for s in d['streams'] if s['codec_type']=='audio');dur=float(d['format']['duration']);assert (v['width'],v['height'])==(1080,1920);assert v['r_frame_rate']=='30/1';assert 29.8<=dur<=30.2;print('MP4 validado:',dur,'s, vertical, 30 FPS y audio')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: la-cuenta-animada-cafe-30s
+          path: out/la-cuenta-animada-cafe-30s.mp4
+          if-no-files-found: error
+          retention-days: 7
