@@ -1,0 +1,48 @@
+name: Reto 52 semanas — pareja 48s
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/remotion/Reto52.tsx'
+      - '.github/workflows/reto-52-semanas.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm install
+          python -m pip install piper-tts
+      - name: Download Spanish male voice
+        run: |
+          mkdir -p assets/voice out
+          curl -fL --retry 3 https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx -o assets/voice/voice.onnx
+          curl -fL --retry 3 https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx.json -o assets/voice/voice.onnx.json
+      - name: Generate narration
+        run: |
+          cat > out/script.txt <<'EOF'
+          ¿Y si tú y tu pareja pudieran ahorrar casi catorce millones de pesos en un año? Este es el reto de las cincuenta y dos semanas. La regla es sencilla: cada semana, cada uno ahorra cinco mil pesos más que la semana anterior. En la semana catorce, cada uno guarda setenta mil pesos. Y el reto sigue creciendo. En la semana cincuenta y dos, cada persona aporta doscientos sesenta mil pesos. Al final, cada uno reúne seis millones ochocientos noventa mil pesos. ¡Entre los dos, trece millones setecientos ochenta mil pesos! ¿Aceptan el reto? Empiecen hoy.
+          EOF
+          piper --model assets/voice/voice.onnx --config assets/voice/voice.onnx.json --output_file out/voice.wav < out/script.txt
+      - name: Render animation
+        run: npx remotion render src/remotion/reto52-index.tsx Reto52Pareja out/visual.mp4 --codec=h264 --concurrency=1
+      - name: Mix voice and generated music
+        run: |
+          ffmpeg -y -f lavfi -i "sine=frequency=110:duration=48" -f lavfi -i "sine=frequency=220:duration=48" -i out/voice.wav -filter_complex "[0:a]volume=0.035[a0];[1:a]volume=0.018[a1];[a0][a1]amix=inputs=2:duration=longest,lowpass=f=1200[music];[2:a]apad,atrim=0:48,highpass=f=80,acompressor=threshold=0.12:ratio=3[voice];[music][voice]amix=inputs=2:duration=first:dropout_transition=2,loudnorm=I=-16:TP=-1.5:LRA=11[out]" -map "[out]" -c:a pcm_s16le out/mix.wav
+          ffmpeg -y -i out/visual.mp4 -i out/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -t 48 -movflags +faststart out/reto-52-semanas-pareja.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of json out/reto-52-semanas-pareja.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reto-52-semanas-pareja
+          path: out/reto-52-semanas-pareja.mp4
+          retention-days: 7
